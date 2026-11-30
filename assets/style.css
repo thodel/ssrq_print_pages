@@ -50,6 +50,7 @@ td.no, td.pg { white-space: nowrap; font-variant-numeric: tabular-nums; }
 .pb { display: block; margin: 14px 0 8px; padding: 3px 10px; background: var(--bg); border-left: 4px solid var(--nav-grey);
   font: .85rem var(--font-nav); color: var(--muted); }
 .pb a { margin-left: .7rem; }
+.pb .ocrwarn { margin-left: .7rem; color: #a33; font-weight: 600; }
 section.edition, section.heading, section.regest, section.description, section.apparatus, section.notes,
 section.commentary, section.register { background: var(--panel); border: 1px solid var(--border); padding: 6px 22px 14px; margin: 14px 0; }
 section.edition { border-left: 6px solid var(--cat-source); }
@@ -273,8 +274,8 @@ section.related details.relw { font-size: .85rem; margin: .2rem 0 .6rem; }
 section.related details.relw summary { cursor: pointer; }
 section.related details.relw > div { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem 1.2rem; margin-top: .4rem; }
 section.related .relw input { width: 7rem; vertical-align: middle; }
-section.related ol.rel { padding-left: 1.4rem; margin: 0; }
-section.related ol.rel li { padding: 3px 0; border-top: 1px solid var(--border); }
+section.related ol.relpieces { padding-left: 1.4rem; margin: 0; }
+section.related ol.relpieces li { padding: 3px 0; border-top: 1px solid var(--border); }
 section.related .relwhy { display: block; font-size: .8rem; color: var(--muted, #666); }
 #simmap .smctl { display: flex; flex-wrap: wrap; gap: .5rem 1.2rem; align-items: center; font-size: .9rem; margin: .4rem 0; }
 #simmap .smstage { position: relative; border: 1px solid var(--border); background: #fff; }

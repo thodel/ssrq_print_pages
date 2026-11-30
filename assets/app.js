@@ -871,10 +871,10 @@ if (kinds) {
     box.innerHTML = `<h2>Verwandte Stücke</h2><details class="relw"><summary>Gewichtung <span class="meta"></span></summary>
       <div>${M.map(([k, l]) =>
       `<label>${l} <input type="range" min="0" max="1" step="0.05" value="${W[k] ?? 0}" data-k="${k}"></label>`).join("")}
-      <button type="button" class="relreset">Voreinstellung</button></div></details><ol class="rel"></ol><p class="meta">Maschinell: Einbettungen von Regest bzw. Titel und Quellentext (qwen3-embedding-4b),
+      <button type="button" class="relreset">Voreinstellung</button></div></details><ol class="relpieces"></ol><p class="meta">Maschinell: Einbettungen von Regest bzw. Titel und Quellentext (qwen3-embedding-4b),
       gemeinsame Registereinträge, gemeinsame Wörter im Titel; je 0–1. Die Gewichte lassen sich verschieben (gilt für alle Stückseiten).
       <a href="${up}s/aehnlichkeit.html#${encodeURIComponent(box.dataset.piece)}">Auf der Karte zeigen</a></p>`;
-    const ol = box.querySelector("ol.rel");
+    const ol = box.querySelector("ol.relpieces");
     const why = (k, w) => k === "terms" ? Object.entries(w).map(([t, n]) => `${n} ${TYP[t] || t}`).join(", ")
       : k === "titles" ? "«" + w.join(", ") + "»" : k === "text" && w ? `${w} ähnliche Abschnitte` : "";
     const sum = box.querySelector(".relw summary .meta");
