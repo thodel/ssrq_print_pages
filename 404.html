@@ -1,0 +1,11 @@
+<!doctype html><html lang="de"><head><meta charset="utf-8"><title>Seite nicht gefunden</title>
+<meta name="viewport" content="width=device-width, initial-scale=1"></head><body style="font-family:sans-serif;margin:2em">
+<script>
+// an old address of an entry (k/o/<id>.html: place card, e/x/<id>.html: entry in the TEI volumes, #21): a rebuild
+// removes those pages when the place lost its coordinates or the TEI links changed; the register entry resolves the
+// id, retired ids through r/data/moved.json
+var m = location.pathname.match(/^(.*\/)(?:k\/o|e\/x)\/((?:person|place|org|subject|glossary|family)\d+)\.html$/);
+if (m) location.replace(m[1] + "r/eintrag.html#" + m[2]);
+</script>
+<h1>Seite nicht gefunden</h1><p>Diese Adresse gibt es nicht (mehr). Zur <a href="/ssrq_print_pages/">Startseite</a>.</p>
+</body></html>

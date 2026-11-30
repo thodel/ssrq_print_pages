@@ -1,8 +1,8 @@
 // «Auswertung» (a/index.html, #17): facets at the top left, four linked views after Voyant —
 // 1 Begriffe (list with spelling forms, cloud, key words, comparison A/B), 2 Zeitverlauf, 3 Kontexte (KWIC from the
 // published piece pages), 4 Umfeld, 5 Schreibformen (shares of the printed forms of a word over time and by canton).
-// Data: a/meta.json, a/docs.json, a/ix/<k>.json, a/tf/<k>.json, a/sf/<k>.json, a/top/<vol|_canton_coll>.json
-// (ssrq_print/analysis.py).
+// Data: a/meta.json, a/docs.json, a/ix/<k>.json, a/tf/<k>.json, a/sf/<k>.json, a/top/<vol|_canton_coll>.json,
+// for «Schreibung: nach Lemma» a/wl/<k>.json (word -> lemma), a/lm/<k>.json (lemma -> words), a/lw.json (ssrq_print/analysis.py).
 // Uses $, esc, getJSON, volLabel, dateSlider from app.js (loaded before this deferred script).
 (() => {
 const root = document.getElementById("an");
@@ -113,6 +113,7 @@ async function facets() {
     <fieldset><legend>Textteil</legend>${M.parts.map(p => `<label><input type="checkbox" name="part" value="${p}"${S.parts.includes(p) ? " checked" : ""}> ${esc(M.part_de[p])}</label>`).join("")}</fieldset>
     <fieldset><legend>Schreibung</legend><label><input type="radio" name="spell" value="norm"${S.spell === "norm" ? " checked" : ""}> normalisiert</label>
       <label><input type="radio" name="spell" value="print"${S.spell === "print" ? " checked" : ""}> wie gedruckt</label>
+      ${M.lemma ? `<label title="alle Schreibformen eines Wortes zusammen, z. B. vieh: vich, vech, vihe (maschinell bestimmt, Fehler möglich)"><input type="radio" name="spell" value="lemma"${S.spell === "lemma" ? " checked" : ""}> nach Lemma</label>` : ""}
       <label><input type="checkbox" id="f-stop"${S.stop ? " checked" : ""}> Funktionswörter ausblenden</label></fieldset>
     <div class="an-summary" id="an-sum"></div>`;
   const drawVols = () => {
@@ -180,7 +181,7 @@ async function topCounts(st = S) {
       if (c) cnt.set(w, (cnt.get(w) || 0) + c);
     }
   }
-  return cnt;
+  return byLemma(cnt);
 }
 let ALL = null;
 async function allCounts() {
@@ -190,6 +191,7 @@ async function allCounts() {
   ALL = new Map();
   for (const obj of data) for (const p of S.parts) for (const [w, decs] of (obj || {})[p] || [])
     ALL.set(w, (ALL.get(w) || 0) + decs.reduce((s, [, n]) => s + n, 0));
+  ALL = byLemma(ALL);
   return ALL;
 }
 const ll = (a, b, c, d) => { // log-likelihood: a, b observed in selection / rest; c, d corpus sizes
@@ -219,7 +221,7 @@ async function view1() {
   } else {
     body.innerHTML = `<table class="an-tab"><thead><tr><th>Wort</th><th>Belege</th><th>pro 10'000</th>${S.m1 === "keys" ? "<th>LL</th>" : ""}</tr></thead><tbody>
       ${rows.map(([w, c, g]) => `<tr><td><button class="an-fx" data-fx="${esc(w)}" title="Schreibformen zeigen" aria-expanded="false">▸</button><a href="#" data-w="${esc(w)}">${esc(w)}</a></td><td>${fmt(c)}</td><td>${per(c)}</td>${S.m1 === "keys" ? `<td>${g.toFixed(0)}</td>` : ""}</tr>`).join("")}
-      </tbody></table><p class="meta">Normalisierte Formen; ${S.m1 === "keys" ? "Wörter, die in der Auswahl häufiger sind als im ganzen Korpus (Log-Likelihood)" : "die häufigsten Wörter der Auswahl"}. ▸ zeigt die gedruckten Schreibformen (im ganzen Korpus), ein Klick auf das Wort Zeitverlauf, Kontexte, Umfeld und Schreibformen.</p>`;
+      </tbody></table><p class="meta">${S.spell === "lemma" ? "Lemmata (die normalisierten Formen eines Wortes zusammengezählt; maschinell bestimmt)" : "Normalisierte Formen"}; ${S.m1 === "keys" ? "Wörter, die in der Auswahl häufiger sind als im ganzen Korpus (Log-Likelihood)" : "die häufigsten Wörter der Auswahl"}. ▸ zeigt die gedruckten Schreibformen (im ganzen Korpus), ein Klick auf das Wort Zeitverlauf, Kontexte, Umfeld und Schreibformen.</p>`;
   }
 }
 // ▸ in the list: the printed forms behind a normalised word, with their shares (ix/: the 12 most frequent forms)
@@ -230,6 +232,13 @@ document.addEventListener("click", async ev => {
   const tr = b.closest("tr"), open = tr.nextElementSibling && tr.nextElementSibling.classList.contains("an-forms");
   if (open) { tr.nextElementSibling.remove(); b.textContent = "▸"; b.setAttribute("aria-expanded", "false"); return; }
   b.textContent = "▾"; b.setAttribute("aria-expanded", "true");
+  if (S.spell === "lemma") {  // the normalised words of the lemma
+    const ws = await lemmaWords(b.dataset.fx);
+    tr.insertAdjacentHTML("afterend", `<tr class="an-forms"><td colspan="${tr.children.length}">${ws.length ? ws.slice(0, 30).map(x =>
+      `<a href="#" data-nf="${esc(x)}" title="Zeitverlauf und Kontexte dieser Form (normalisiert)">${esc(x)}</a>`).join(" · ")
+      + (ws.length > 30 ? ` <span class="meta">und ${ws.length - 30} weitere</span>` : "") : '<span class="meta">keine Angaben</span>'}</td></tr>`);
+    return;
+  }
   const ix = await ixEntry(b.dataset.fx), f = ix ? Object.entries(ix.f) : [], n = f.reduce((s, [, c]) => s + c, 0) || 1;
   tr.insertAdjacentHTML("afterend", `<tr class="an-forms"><td colspan="${tr.children.length}">${f.length ? f.map(([x, c]) =>
     `<a href="#" data-pf="${esc(x)}" title="${fmt(c)} Belege; Kontexte in dieser Schreibung">${esc(x)}</a> ${Math.round(100 * c / n) || "<1"} %`).join(" · ")
@@ -294,6 +303,10 @@ document.addEventListener("click", ev => {
   const t = ev.target;
   if (t.id === "v1-a") { ev.preventDefault(); S.cmp = snap(); writeHash(); view1(); }
   else if (t.id === "v1-a0") { ev.preventDefault(); S.cmp = null; writeHash(); view1(); }
+  else if (t.closest && t.closest("[data-nf]") && root.contains(t)) {  // a word of a lemma: as a normalised form
+    ev.preventDefault(); S.spell = "norm"; const r = root.querySelector('input[name=spell][value=norm]'); if (r) r.checked = true;
+    setTerms([t.closest("[data-nf]").dataset.nf]);
+  }
   else if (t.closest && t.closest("[data-pf]") && root.contains(t)) {  // a printed form: its contexts in this spelling
     ev.preventDefault(); S.spell = "print"; const r = root.querySelector('input[name=spell][value=print]'); if (r) r.checked = true;
     setTerms([t.closest("[data-pf]").dataset.pf]);
@@ -302,7 +315,31 @@ document.addEventListener("click", ev => {
 
 // ---- word lookups
 async function ixEntry(w) { const sh = await getJSON(`${A}ix/${key(w)}.json`); return sh ? sh[w] : null; }
+// lemmas (#18): a/lw.json for the top lists, a/wl/ and a/lm/ for the search
+let LW = null;
+async function byLemma(cnt) {  // counts per normalised word -> per lemma (Schreibung «nach Lemma»)
+  if (S.spell !== "lemma" || !M.lemma) return cnt;
+  LW = LW || await getJSON(`${A}lw.json`) || {};
+  const out = new Map();
+  for (const [w, c] of cnt) { const l = LW[w] || w; out.set(l, (out.get(l) || 0) + c); }
+  return out;
+}
+async function lemmaOf(t) {  // a lemma as typed («vieh») or the lemma of a form («vich»)
+  const l = form(t).trim(), lm = await getJSON(`${A}lm/${key(l)}.json`) || {};
+  if (lm[l]) return l;
+  const w = nrm(l);
+  return (await getJSON(`${A}wl/${key(w)}.json`) || {})[w] || null;
+}
+async function lemmaWords(l) { return ((await getJSON(`${A}lm/${key(l)}.json`)) || {})[l] || []; }
 async function expand(t) { // «zins*» -> the indexed words starting with it (normalised), most frequent first
+  if (S.spell === "lemma" && M.lemma) {  // all words of the lemma; «zins*»: of the lemmas starting with it
+    if (t.endsWith("*")) {
+      const p = form(t.slice(0, -1)), lm = await getJSON(`${A}lm/${key(p)}.json`) || {};
+      return Object.entries(lm).filter(([l]) => l.startsWith(p)).sort((a, b) => b[1].length - a[1].length).flatMap(([, ws]) => ws).slice(0, 60);
+    }
+    const l = await lemmaOf(t);
+    return l ? await lemmaWords(l) : [nrm(form(t))];
+  }
   const p = nrm(form(t.replace(/\*$/, "")));
   if (!t.endsWith("*")) return [nrm(form(t))];
   const sh = await getJSON(`${A}ix/${key(p)}.json`) || {};
@@ -318,15 +355,21 @@ async function view2() {
   const vs = new Set(selVols()), ps = new Set(partIdx()), series = [];
   for (const t of S.terms.slice(0, 6)) {
     const ws = await expand(t), byDec = new Array(M.ndec).fill(0);
-    let unit = "tokens";
-    for (const w of ws) {
-      const tf = (await getJSON(`${A}tf/${key(w)}.json`) || {})[w];
-      if (tf) { for (const [v, p, d, c] of tf) if (vs.has(v) && ps.has(p) && d >= 0 && decOK(d)) byDec[d] += c; }
-      else {
-        const ix = await ixEntry(w);
-        if (!ix) continue;
-        unit = "pieces";
-        for (const i of decode(ix.p)) { const [v, y] = D[i]; if (vs.has(v) && y && yearOK(y)) { const d = Math.floor((y - M.dec0) / 10); if (d >= 0 && d < M.ndec) byDec[d]++; } }
+    // words with a count per decade (tf/) give words per 10'000; only if none has one, the pieces (ix/) per 100 —
+    // never both added up (a lemma or «zins*» mixes frequent and rare words)
+    const tfs = (await Promise.all(ws.map(async w => (await getJSON(`${A}tf/${key(w)}.json`) || {})[w]))).filter(Boolean);
+    const unit = tfs.length ? "tokens" : "pieces";
+    for (const tf of tfs) for (const [v, p, d, c] of tf) if (vs.has(v) && ps.has(p) && d >= 0 && decOK(d)) byDec[d] += c;
+    const seen = new Set();  // a piece with several forms of the word counts once
+    for (const w of tfs.length ? [] : ws) {
+      const ix = await ixEntry(w);
+      if (!ix) continue;
+      for (const i of decode(ix.p)) {
+        const [v, y] = D[i];
+        if (seen.has(i) || !vs.has(v) || !y || !yearOK(y)) continue;
+        seen.add(i);
+        const d = Math.floor((y - M.dec0) / 10);
+        if (d >= 0 && d < M.ndec) byDec[d]++;
       }
     }
     series.push({t, unit, vals: byDec});
@@ -574,10 +617,23 @@ async function view5() {
 }
 
 // ---- wiring
-function setTerms(ts) { S.terms = ts; S.dec = null; $("#an-term").value = ts.join(", "); writeHash(); view2(); view3(); view5(); }
+async function lemmaLine() {  // under the search: which words a lemma stands for
+  let el = $("#an-lem");
+  if (!el) { $("#an-q").insertAdjacentHTML("afterend", '<p class="meta" id="an-lem"></p>'); el = $("#an-lem"); }
+  if (S.spell !== "lemma" || !S.terms.length) { el.innerHTML = ""; return; }
+  const parts = [];
+  for (const t of S.terms.slice(0, 6)) {
+    if (t.endsWith("*")) { parts.push(`${esc(t)}: Lemmata, die so beginnen`); continue; }
+    const l = await lemmaOf(t), ws = l ? await lemmaWords(l) : [];
+    parts.push(l ? `Lemma <b>${esc(l)}</b>${l !== form(t) ? ` (für «${esc(t)}»)` : ""}: ${ws.slice(0, 12).map(esc).join(", ")}${ws.length > 12 ? ` und ${ws.length - 12} weitere` : ""}`
+      : `«${esc(t)}»: kein Lemma bestimmt, gesucht wird das Wort`);
+  }
+  el.innerHTML = parts.join("<br>") + ' <span>(maschinell bestimmt, Fehler möglich)</span>';
+}
+function setTerms(ts) { S.terms = ts; S.dec = null; $("#an-term").value = ts.join(", "); writeHash(); lemmaLine(); view2(); view3(); view5(); }
 let busy = null;
 function changed() {
-  writeHash(); ALL = null; summary();
+  writeHash(); ALL = null; summary(); lemmaLine();
   clearTimeout(busy); busy = setTimeout(() => { view1(); view2(); view3(); view5(); }, 250);
 }
 document.addEventListener("click", ev => {
@@ -603,6 +659,6 @@ $("#an-q").addEventListener("submit", ev => {
   });
   $("#an-term").value = S.terms.join(", ");
   await facets();
-  summary(); view1(); view2(); view3(); view5();
+  summary(); lemmaLine(); view1(); view2(); view3(); view5();
 })();
 })();
