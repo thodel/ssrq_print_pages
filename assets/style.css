@@ -52,7 +52,8 @@ td.no, td.pg { white-space: nowrap; font-variant-numeric: tabular-nums; }
 .pb a { margin-left: .7rem; }
 .pb .ocrwarn { margin-left: .7rem; color: #a33; font-weight: 600; }
 section.edition, section.heading, section.regest, section.description, section.apparatus, section.notes,
-section.commentary, section.register { background: var(--panel); border: 1px solid var(--border); padding: 6px 22px 14px; margin: 14px 0; }
+section.commentary, section.register, section.parts, section.doclinks,
+section.related { background: var(--panel); border: 1px solid var(--border); padding: 6px 22px 14px; margin: 14px 0; }
 section.edition { border-left: 6px solid var(--cat-source); }
 
 /* register terms in the text */
