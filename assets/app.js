@@ -433,7 +433,7 @@ function placeTopicsPanel(T, Of) {
     <p class="meta">Aus der Beschreibung des Ortseintrags im Register; verlinkt mit dem Stück an der angegebenen Stelle.</p>` : ""}
     ${Of.length ? `<h2>Personen im Ortseintrag</h2><ul>${Of.map(([role, name, vol]) => `<li>${esc(role)}: <a href="../s/suche.html?q=${encodeURIComponent(name)}">${esc(name)}</a> <span class="meta">${esc(volLabel(vol))}</span></li>`).join("")}</ul>` : ""}</div>`;
 }
-const XSRC = {kf: "Königsfelden", sg: "St. Galler Missiven", bullinger: "Bullinger Digital", thun: "Thuner Missiven"};
+const XSRC = {kf: "Königsfelden", sg: "St. Galler Missiven", bullinger: "Bullinger Digital", thun: "Thuner Missiven", qw: "Quellenwerk"};
 function statementsPanel(R) {
   const by = {};
   R.forEach(r => (by[r[0]] = by[r[0]] || []).push(r));
@@ -529,9 +529,11 @@ if (entryBox) {
       <a href="${E.t}/${E.L}.html#${esc(cid)}">im Register ${TYPE[E.t]}, ${E.L}</a> <a href="../s/suche.html?q=${encodeURIComponent(E.l)}">in der Suche</a></p></div>`
       + (E.Q ? `<div class="panel xlinks"><h2>In anderen Quellen</h2><ul>${E.Q.map(([src, name, url, why]) =>
           `<li><b>${esc(XSRC[src] || src)}</b>: ${url ? `<a href="${esc(url)}" target="_blank">${esc(name)} ↗</a>` : esc(name)} <span class="meta">${esc(why)}</span></li>`).join("")}</ul>
-          <p class="meta">${E.t === "place"
+          <p class="meta">${[E.Q.some(q => q[0] !== "qw") && (E.t === "places"
             ? "Derselbe Ort über gemeinsame Kennungen (SSRQ, HLS, Wikidata) bei passendem Namen; bei Bullinger über gleichen Namen und Koordinaten (höchstens 3 km)."
-            : "Dieselbe Person über gemeinsame Kennungen (SSRQ-Personenregister, Metagrid); nicht aus Namensähnlichkeit erschlossen."}</p></div>` : "")
+            : "Dieselbe Person über gemeinsame Kennungen (SSRQ-Personenregister, Metagrid), bei den Thuner Missiven auch über Name und Jahre (wahrscheinlich)."),
+            E.Q.some(q => q[0] === "qw") && "Quellenwerk zur Entstehung der Schweizerischen Eidgenossenschaft, Super-Register: maschinell abgeglichen; der Beleg steht beim Link."
+            ].filter(Boolean).join(" ")}</p></div>` : "")
       + (E.R ? statementsPanel(E.R) : "")
       + (E.T || E.Of ? placeTopicsPanel(E.T || [], E.Of || []) : "")
       + (E.B ? `<div class="panel bio"><h2>Kurzbiografie</h2><p>${esc(E.B.t).replace(/\[([^\]]+)\]/g, '<span class="cite">[$1]</span>')}</p>
