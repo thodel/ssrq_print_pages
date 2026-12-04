@@ -499,12 +499,23 @@ if (entryBox) {
     };
     return `<p class="desc">${E.dd.map(one).join("; ")}</p>`;
   };
+  // the panels under the entry (time, companions, pieces) have nothing to show without one
+  const panels = on => { for (let x = entryBox.nextElementSibling; x; x = x.nextElementSibling) x.style.display = on ? "" : "none"; };
   const render = async () => {
     const cid = decodeURIComponent(location.hash.slice(1));
     const [E, meta] = await Promise.all([entryOf(cid), getJSON("../s/search/meta.json")]);
+    panels(!!E);
     if (!E) {
       const moved = await getJSON("data/moved.json");  // an id merged into another one by a rebuild
       if (moved && moved[cid]) { location.replace("#" + encodeURIComponent(moved[cid])); return; }
+      const split = (await getJSON("data/split.json") || {})[cid];  // one that joined several persons of one name
+      if (split) {
+        document.title = `${split.l} · SSRQ Druckbände`;
+        entryBox.innerHTML = `<div class="panel doc-head entry-head"><p class="kicker">Aufgeteilter Eintrag</p><h1>${esc(split.l)}</h1>
+          <p>Dieser Eintrag fasste verschiedene Personen gleichen Namens zusammen. Er ist jetzt aufgeteilt in ${split.x.length} Einträge:</p>
+          <ul class="split">${split.x.map(([i, l, d, v, n]) => `<li><a href="#${esc(i)}">${esc(l)}</a>${d ? ` — ${sup(d)}` : ""} <span class="meta">${esc(v)}, ${n} ${n === 1 ? "Stück" : "Stücke"}</span></li>`).join("")}</ul></div>`;
+        return;
+      }
       entryBox.innerHTML = `<p class="todo">Eintrag ${esc(cid)} nicht gefunden.</p>`; return;
     }
     const cantonOf = (meta && meta.volcanton) || {}, cantonName = (meta && meta.cantons) || {};
