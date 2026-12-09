@@ -296,7 +296,13 @@ article.meta-intro ol.footnotes li { margin: .2rem 0; }
 /* «ähnliche» in the Stückverzeichnis (#40) */
 button.linkish { background: none; border: 0; padding: 0; color: var(--accent, #9b1c2e); cursor: pointer; font: inherit; font-size: .85rem; text-decoration: underline; }
 #dsim:empty { display: none; }
-#erel { margin-top: 1.5rem; }
+/* register entry page (#58): «Auch verwandt» is the same table as the pieces above it, without the panel box */
+section.related#erel { background: none; border: 0; padding: 0; margin: 1.5rem 0 0; }
+/* both tables get the same column widths, so their columns line up; a long date wraps instead of widening its column */
+#edocs td:nth-child(1), #ereltab td:nth-child(1) { width: 20%; white-space: normal; }
+#edocs td:nth-child(2), #ereltab td:nth-child(2) { width: 13%; }
+#edocs td:nth-child(3), #ereltab td:nth-child(3) { overflow-wrap: anywhere; }  /* a long German word must not widen the page */
+@media (max-width: 640px) { #edocs td:nth-child(3), #ereltab td:nth-child(3) { hyphens: auto; } }
 
 /* visual analyses (ssrq_print.metavis) */
 p.vislink{margin:.6rem 0 1rem;padding:.45rem .75rem;background:#f4f1ea;border-left:3px solid #b5452a;font-size:.95rem}

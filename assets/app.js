@@ -650,6 +650,11 @@ if (entryBox) {
       } else $("#esankey-note").textContent = "Zu wenig gemeinsame, datierte Stücke für eine Darstellung.";
       drawList(base);
     };
+    // one row for the pieces and for «Auch verwandt» (#58): date, volume + no., title with the regest start below
+    // and, for a related piece, why it is related as a second meta line
+    const pieceRow = (d, hl = esc, why = "") => `<tr><td class="no">${esc(d.date || d.y || "")}</td>
+        <td class="no"><a href="../${d.ed ? "e" : "v"}/${esc(d.vol)}/index.html">${esc(volLabel(d.vol))}</a> ${esc(d.no)}${d.ed ? ' <span class="pill tei">TEI</span>' : ""}</td>
+        <td><a href="../${d.ed ? "e" : "v"}/${esc(d.vol)}/d/${esc(d.slug)}.html"><b>${hl(d.title)}</b></a>${d.reg ? `<br><span class="meta">${hl(d.reg)}</span>` : ""}${why ? `<br><span class="meta">${why}</span>` : ""}</td></tr>`;
     let drawList = base => {
       const shown = base.filter(d => !click || click.test(d));
       $("#edocs-h").textContent = `Stücke (${shown.length}${shown.length !== docs.length ? ` von ${docs.length}` : ""})`;
@@ -657,9 +662,7 @@ if (entryBox) {
       if (click) $("#eclear").onclick = ev => { ev.preventDefault(); setClick(null, false); };
       const qw = norm($("#eq").value).split(" ").filter(w => w.length >= 2);
       const hl = s => { let h = esc(s); qw.forEach(w => { h = h.replace(new RegExp(`(${w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")})`, "gi"), "<mark>$1</mark>"); }); return h; };
-      $("#edocs").tBodies[0].innerHTML = shown.map(d => `<tr><td class="no">${esc(d.date || d.y || "")}</td>
-        <td class="no"><a href="../${d.ed ? "e" : "v"}/${esc(d.vol)}/index.html">${esc(volLabel(d.vol))}</a> ${esc(d.no)}${d.ed ? ' <span class="pill tei">TEI</span>' : ""}</td>
-        <td><a href="../${d.ed ? "e" : "v"}/${esc(d.vol)}/d/${esc(d.slug)}.html"><b>${hl(d.title)}</b></a>${d.reg ? `<br><span class="meta">${hl(d.reg)}</span>` : ""}</td></tr>`).join("");
+      $("#edocs").tBodies[0].innerHTML = shown.map(d => pieceRow(d, hl)).join("");
     };
     // «Auch verwandt» (#40): pieces close to many of the pieces shown that do not cite this entry; the related
     // pieces of the volumes with most hits (at most 12 volumes)
@@ -677,10 +680,10 @@ if (entryBox) {
       if (!top.length) { box.hidden = true; return; }
       const info = {};
       await Promise.all([...new Set(top.map(([, a]) => a.v))].map(async v => { info[v] = await getJSON(`../s/docs/${v}.json`) || {}; }));
-      box.querySelector("ol").innerHTML = top.map(([q, a]) => {
+      box.querySelector("table.pieces").tBodies[0].innerHTML = top.map(([q, a]) => {
         const r = info[a.v][q]; if (!r) return "";
-        return `<li><a href="../${r[7] === "e" ? "e" : "v"}/${esc(a.v)}/d/${esc(r[6])}.html">${esc(volLabel(a.v))} Nr. ${esc(r[2])}</a> ${esc(r[3])}
-          <span class="meta">${esc(r[1] || r[0] || "")}</span><span class="relwhy">verwandt mit ${a.n} ${a.n === 1 ? "Stück" : "Stücken"} oben · ${a.s.toFixed(2)}</span></li>`;
+        const d = {vol: a.v, y: r[0], date: r[1], no: r[2], title: r[3], reg: r[4], slug: r[6], ed: r[7] === "e"};
+        return pieceRow(d, esc, `verwandt mit ${a.n} ${a.n === 1 ? "Stück" : "Stücken"} oben · ${a.s.toFixed(2)}`);
       }).join("");
       box.hidden = false;
     };
