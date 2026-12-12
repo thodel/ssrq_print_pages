@@ -549,7 +549,7 @@ if (entryBox) {
       + (E.T || E.Of ? placeTopicsPanel(E.T || [], E.Of || []) : "")
       + (E.B ? `<div class="panel bio"><h2>Kurzbiografie</h2><p>${esc(E.B.t).replace(/\[([^\]]+)\]/g, '<span class="cite">[$1]</span>')}</p>
           ${E.B.u.length ? `<p class="meta">Unsicher: ${E.B.u.map(esc).join(" ")}</p>` : ""}
-          <p class="meta">Maschinell erstellt (${esc(E.B.m)}) aus den Angaben der Register und den Stücken, in denen die Person vorkommt; jeder Satz nennt seinen Beleg.</p></div>` : "")
+          <p class="meta">${E.B.m === "Hand" ? "Von Hand geschrieben" : `Maschinell erstellt (${esc(E.B.m)})`} aus den Angaben der Register und den Stücken, in denen die Person vorkommt; jeder Satz nennt seinen Beleg.</p></div>` : "")
       + (E.F ? definitionPanel(E.F) : "");
     drawMinimaps(entryBox);
     entryBox.querySelectorAll(".more-refs").forEach(b => b.addEventListener("click", () => { b.nextElementSibling.hidden = false; b.remove(); }));
