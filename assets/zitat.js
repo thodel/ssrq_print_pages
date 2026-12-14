@@ -1,4 +1,5 @@
-// Zitat auflösen (s/zitat.html): «SSRQ AG I/1 Nr. 35», «AG I/1 S. 94, Z. 34», «RQ Arau I 94 34» -> die Seite der Website.
+// Zitat auflösen (s/zitat.html): «SSRQ AG I/1 Nr. 35», «AG I/1 S. 94, Z. 34», «RQ Bern IV 324» -> die Seite der Website.
+// Ein Siglum einer anderen Ausgabe (baende.json "x", z. B. «RQ Arau I» = Merz, Argovia 25) führt auf diese Ausgabe.
 // Dieselbe Rechnung wie ssrq_print/zitat.py (parse, pick, target); tests/test_zitat.py prüft beide gegeneinander.
 // Daten: s/zitat/baende.json, s/zitat/<Band>.json (Druckbände), s/docs/<Band>.json (TEI-Bände, nur Nummern).
 // Mit ?q=… geöffnet und eindeutig aufgelöst, geht die Seite gleich weiter (dauerhafte Links auf ein Zitat).
@@ -69,7 +70,14 @@ function nrFits(ix, nr, seite) {
 export async function resolve(text, load) {
   const b = await load("s/zitat/baende.json");
   const p = parse(text, b.a);
-  if (!p) return {ok: false, why: "Band nicht erkannt"};
+  if (!p) {
+    const xs = b.x || {}, x = parse(text, Object.fromEntries(Object.keys(xs).map(k => [k, [k]])));
+    if (x) {
+      const [siglum, ziel, url] = xs[x.vols[0]];
+      return {ok: true, kind: "andere", siglum, ziel, url, nr: x.nr, seite: x.seite, zeile: x.zeile};
+    }
+    return {ok: false, why: "Band nicht erkannt"};
+  }
   const vols = {};
   for (const v of p.vols) vols[v] = b.l[v] && b.l[v][1] === "v" ? await load(`s/zitat/${v}.json`) : null;
   let vol = p.vols[0];
@@ -127,7 +135,14 @@ if (typeof document !== "undefined" && document.getElementById("zform")) {
     history.replaceState(null, "", "?q=" + encodeURIComponent(q));
     const r = await resolve(q, load);
     if (!r.ok) {
-      $("#zout").innerHTML = `<p class="warn">Kein Band erkannt in «${esc(q)}». Bandbezeichnungen wie «AG I/1», «ZH NF I/2/1» oder ältere Sigla wie «RQ Arau I».</p>`;
+      $("#zout").innerHTML = `<p class="warn">Kein Band erkannt in «${esc(q)}». Bandbezeichnungen wie «AG I/1», «ZH NF I/2/1» oder ältere Sigla wie «RQ Bern IV».</p>`;
+      return;
+    }
+    if (r.kind === "andere") {
+      const at = [r.nr && `Nr. ${r.nr}`, r.seite && `S. ${r.seite}`, r.zeile && `Z. ${r.zeile}`].filter(Boolean).join(", ");
+      $("#zout").innerHTML = `<p>«${esc(r.siglum)}» ist kein SSRQ-Band, sondern eine andere Ausgabe:</p>
+        <p class="zhit"><a href="${esc(r.url)}" target="_blank">${esc(r.ziel || r.siglum)} ↗</a>${at ? " · " + esc(at) : ""}</p>
+        <p class="meta">Seiten und Nummern dieser Ausgabe entsprechen nicht denen der SSRQ-Bände.</p>`;
       return;
     }
     const href = "../" + r.path, what = [r.nr && `Nr. ${r.nr}`, r.seite && `S. ${r.seite}`, r.zeile && `Z. ${r.zeile}`].filter(Boolean).join(", ");
