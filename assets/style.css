@@ -335,3 +335,12 @@ ul.reg li .partof{font-size:.85rem;color:#555}
 /* #52: references in register descriptions */
 .desc .dref { border-bottom: 1px dotted currentColor; cursor: help; }
 .desc .more-refs { background: none; border: 0; padding: 0 0 0 .3em; color: var(--link); cursor: pointer; font: inherit; text-decoration: underline; }
+
+/* free search (s/volltext.html, #51) and the place it opens on a piece page */
+.vform { flex-wrap: wrap; }
+.vopts { display: flex; flex-wrap: wrap; gap: 6px; width: 100%; margin-top: 6px; }
+.vopts select, .vopts input { font: .95rem var(--font-nav); padding: 4px 6px; max-width: 100%; }
+.vopts input[type=number] { width: 6em; }
+.reg li.vt { border-left-color: var(--cat-source); }
+.reg li.vt p { margin: 4px 0 0; overflow-wrap: anywhere; }
+.stelle { background: var(--cat-source-pale); outline: 3px solid var(--cat-source-pale); scroll-margin-top: 30vh; }

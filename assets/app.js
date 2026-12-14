@@ -918,3 +918,36 @@ if (kinds) {
     draw();
   });
 })();
+
+// «#stelle=<words>» on a piece page (from the free search, #51): finds the place by its letters alone, since the page
+// has line numbers and marginal notes in between, marks its first line and scrolls there
+(function () {
+  const letters = s => s.normalize("NFKD").toLowerCase().replace(/ſ/g, "s").replace(/[^\p{L}]/gu, "");
+  function go() {
+    const m = location.hash.match(/^#stelle=(.+)$/);
+    if (!m) return;
+    let want;
+    try { want = letters(decodeURIComponent(m[1])); } catch (e) { return; }
+    const walk = document.createTreeWalker(document.querySelector("main"), NodeFilter.SHOW_TEXT);
+    const nodes = [], starts = [];
+    let text = "";
+    for (let n; (n = walk.nextNode());) {
+      if (n.parentElement.closest(".ln, .marg, .pb, sup, h1, .crumbs, .regest, .part-of")) continue;
+      const t = letters(n.data);
+      if (t) { nodes.push(n); starts.push(text.length); text += t; }
+    }
+    for (let a = 0; a + 20 <= want.length || a === 0; a += 12) {
+      const at = text.indexOf(want.slice(a, a + 28));
+      if (at < 0) continue;
+      let i = starts.length - 1;
+      while (starts[i] > at) i--;
+      const el = nodes[i].parentElement.closest(".l") || nodes[i].parentElement;
+      document.querySelectorAll(".stelle").forEach(x => x.classList.remove("stelle"));
+      el.classList.add("stelle");
+      el.scrollIntoView({block: "center"});
+      return;
+    }
+  }
+  window.addEventListener("hashchange", go);
+  go();
+})();
