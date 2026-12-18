@@ -542,7 +542,9 @@ if (entryBox) {
           `<li><b>${esc(XSRC[src] || src)}</b>: ${url ? `<a href="${esc(url)}" target="_blank">${esc(name)} ↗</a>` : esc(name)} <span class="meta">${esc(why)}</span></li>`).join("")}</ul>
           <p class="meta">${[E.Q.some(q => q[0] !== "qw") && (E.t === "places"
             ? "Derselbe Ort über gemeinsame Kennungen (SSRQ, HLS, Wikidata) bei passendem Namen; bei Bullinger über gleichen Namen und Koordinaten (höchstens 3 km)."
-            : "Dieselbe Person über gemeinsame Kennungen (SSRQ-Personenregister, Metagrid), bei den Thuner Missiven auch über Name und Jahre (wahrscheinlich)."),
+            : E.t === "subjects"
+            ? "Dasselbe Wort im gemeinsamen Schlagwortverzeichnis der St. Galler und Thuner Missiven: Briefe zum selben Thema, nicht unbedingt zur selben Sache."
+            : "Dieselbe Person über gemeinsame Kennungen (SSRQ-Personenregister, HLS, Metagrid), bei den Thuner Missiven auch über Name und Jahre (wahrscheinlich)."),
             E.Q.some(q => q[0] === "qw") && "Quellenwerk zur Entstehung der Schweizerischen Eidgenossenschaft, Super-Register: maschinell abgeglichen; der Beleg steht beim Link."
             ].filter(Boolean).join(" ")}</p></div>` : "")
       + (E.R ? statementsPanel(E.R) : "")
