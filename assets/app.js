@@ -2,6 +2,8 @@
 const $ = (s, r = document) => r.querySelector(s);
 const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;"}[c]));
 const slug = s => String(s).replace(/[^A-Za-z0-9._-]+/g, "_").replace(/^_+|_+$/g, "") || "x";
+// the file of a piece page, from the piece id (BE_II_11-178A); as ssrq_print/slugs.piece_slug, the table from config/slug_case.tsv
+const pieceSlug = id => (window.SLUG_CASE || {})[id] || slug(id.includes("-") ? id.slice(id.indexOf("-") + 1) : id);
 // volume id → SSRQ citation form (AG_I_1 → AG I/1, ZH_NF_I_2_1 → ZH NF I/2/1); same rules as ssrq_print/names.py
 const VOL_SPECIAL = {AR_AI_1: "AR/AI 1", BE_I_1_und_2: "BE I/1–2", GR_B_III_1_12: "GR B III/1.1–2",
   GR_B_III_1_34: "GR B III/1.3–4", Bischofszell_Teil_1: "TG II/2.1", Bischofszell_Teil_2: "TG II/2.2",
@@ -71,7 +73,7 @@ if (pager) fetch("pages.json").then(r => r.json()).then(data => {
   const show = () => {
     let k = byIdx.get(parseInt(location.hash.slice(1) || "0", 10)); if (k === undefined) k = 0;
     const p = P[k], prev = P[k - 1], next = P[k + 1];
-    const starts = p.d.map(([id, no, t]) => `<li><a href="d/${slug(id.split("-").slice(1).join("-"))}.html">Nr. ${esc(no)}</a> ${esc(t)}</li>`).join("");
+    const starts = p.d.map(([id, no, t]) => `<li><a href="d/${pieceSlug(id)}.html">Nr. ${esc(no)}</a> ${esc(t)}</li>`).join("");
     pager.innerHTML = `<div class="bar">${prev ? `<a href="#${prev.i}">← vorige</a>` : ""}
       <b>S. ${esc(p.n ?? "–")}</b> <span class="meta">${typeof p.o === "string" ? "" : `(PDF-Seite ${(p.o ?? p.i) + 1})`}</span>
       ${next ? `<a href="#${next.i}">nächste →</a>` : ""}
@@ -99,7 +101,7 @@ if (dtab) Promise.all([fetch("documents.json").then(r => r.json()), fetch("group
   const gc = {}; rows.forEach(r => { if (r[8] >= 0) gc[r[8]] = (gc[r[8]] || 0) + 1; });
   $("#dg").insertAdjacentHTML("beforeend", Object.keys(gc).sort((a, b) => (groups[a] || "").localeCompare(groups[b] || ""))
     .map(g => `<option value="${g}">${esc(groups[g] || g)} (${gc[g]})</option>`).join(""));
-  const href = r => r[7] === "e" ? `../e/${esc(r[1])}/d/${slug(r[0])}.html` : `../v/${esc(r[1])}/d/${slug(r[0].split("-").slice(1).join("-"))}.html`;
+  const href = r => r[7] === "e" ? `../e/${esc(r[1])}/d/${slug(r[0])}.html` : `../v/${esc(r[1])}/d/${pieceSlug(r[0])}.html`;
   const tr = (r, score) => `<tr><td><a href="../${r[7] === "e" ? "e" : "v"}/${esc(r[1])}/index.html">${esc(volLabel(r[1]))}</a></td><td class="no">${esc(r[3])}</td><td>${esc(r[5])}</td>
        <td><a href="${href(r)}">${esc(r[6])}</a>${r[7] === "e" ? ' <span class="pill tei">TEI</span>' : ""}${score != null ? ` <span class="meta">${score.toFixed(2)}</span>` : ""}</td>
        <td><button type="button" class="linkish" data-sim="${esc(r[0])}" title="die verwandten Stücke dieses Stücks">ähnliche</button></td></tr>`;
@@ -426,7 +428,7 @@ const entryBox = $("#entry");
 // persons (#8): what the registers say, structured — office, kinship, origin, rank, years, other names
 const KIND_DE = {role: "Amt, Beruf", kin: "Verwandtschaft", origin: "Herkunft, Bürgerrecht, Wohnort", rank: "Stand", attested: "Belegt", alias: "Andere Namen", name: "Vorname"};
 // places (#21): what the pieces say about the place (moved out of the description), and office holders named there
-const pieceHref = (vol, id) => `../v/${vol}/d/${slug(id.includes("-") ? id.slice(id.indexOf("-") + 1) : id)}.html`;
+const pieceHref = (vol, id) => `../v/${vol}/d/${pieceSlug(id)}.html`;
 function placeTopicsPanel(T, Of) {
   return `<div class="panel topics">${T.length ? `<h2>In den Stücken</h2><ul>${T.map(([text, vol, docs]) =>
       `<li>${esc(text)} <span class="meta">${esc(volLabel(vol))}</span>${docs.map(d => ` <a href="${pieceHref(vol, d)}">Nr. ${esc(d.slice(d.indexOf("-") + 1))}</a>`).join("")}</li>`).join("")}</ul>
@@ -777,7 +779,7 @@ if (lm && window.d3) getJSON("links.json").then(D => {
     $("#lsel-h").textContent = `Verweise ${vlab[s] || s} → ${vlab[t] || t}`;
     $("#lsel").textContent = `${rows.length} Verweise`;
     $("#ldetail").tBodies[0].innerHTML = rows.map(r =>
-      `<tr><td><a href="../v/${s}/d/${slug(r[1])}.html">${esc(vlab[s] || s)} ${esc(r[0])}</a></td><td>${esc(r[2])}</td>` +
+      `<tr><td><a href="../v/${s}/d/${pieceSlug(`${s}-${r[1]}`)}.html">${esc(vlab[s] || s)} ${esc(r[0])}</a></td><td>${esc(r[2])}</td>` +
       `<td><a href="${esc(r[5])}">${esc(r[4] || r[5])}</a></td><td>${LEV[r[6]] || esc(r[6])}</td>` +
       `<td>${r[7] ? "ok" : "<b class=bad>gebrochen</b>"}</td></tr>`).join("");
   });

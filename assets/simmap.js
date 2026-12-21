@@ -62,8 +62,9 @@ function filter() {
     cnt.querySelector(".smallg").onclick = ev => { ev.preventDefault(); S.g = null; history.replaceState(null, "", location.pathname); filter(); fit(); draw(); };
   }
 }
-const slug = s => s.replace(/[^A-Za-z0-9._-]+/g, "_").replace(/^_+|_+$/g, "") || "x";  // as site.slug
-const href = i => { const r = D.rows[i]; return `${UP}${r[7]}/${r[1]}/d/${slug(r[7] === "e" ? r[0] : r[0].split("-").slice(1).join("-"))}.html`; };
+const slug = s => s.replace(/[^A-Za-z0-9._-]+/g, "_").replace(/^_+|_+$/g, "") || "x";  // as slugs.slug
+const pieceSlug = id => (window.SLUG_CASE || {})[id] || slug(id.split("-").slice(1).join("-"));  // as slugs.piece_slug
+const href = i => { const r = D.rows[i]; return `${UP}${r[7]}/${r[1]}/d/${r[7] === "e" ? slug(r[0]) : pieceSlug(r[0])}.html`; };
 const label = i => { const r = D.rows[i]; return `${r[1].replace(/_/g, " ")} Nr. ${r[4]}${r[3] ? " · " + r[3] : ""}`; };
 async function select(i) {
   S.sel = i; rel = new Set();
