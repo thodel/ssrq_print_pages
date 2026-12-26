@@ -344,3 +344,9 @@ ul.reg li .partof{font-size:.85rem;color:#555}
 .reg li.vt { border-left-color: var(--cat-source); }
 .reg li.vt p { margin: 4px 0 0; overflow-wrap: anywhere; }
 .stelle { background: var(--cat-source-pale); outline: 3px solid var(--cat-source-pale); scroll-margin-top: 30vh; }
+/* counterparts found by vernetzte-vormoderne (#8 there) */
+section.gegenstuecke h3 { font-size: .95rem; margin: .8rem 0 .2rem; }
+section.gegenstuecke .mark { font-size: .78rem; padding: 0 .35rem; border-radius: 3px; white-space: nowrap; }
+section.gegenstuecke .mark.machine { background: #fbeccf; color: #6b4a00; }
+section.gegenstuecke .mark.ed { background: #e3efe3; color: #2c5a2c; }
+section.gegenstuecke details summary { cursor: pointer; font-size: .9rem; margin-top: .3rem; }
